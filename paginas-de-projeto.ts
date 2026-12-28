@@ -65,6 +65,12 @@ export function paginasDeProjeto(): Plugin {
     generateBundle(_, arquivos) {
       const inicio = arquivos['index.html']
       if (inicio?.type !== 'asset') this.error('O build não gerou o index.html, base das páginas de projeto.')
+      // /projetos/ without a project's name: the home page, which then opens at the list (useAncora)
+      this.emitFile({
+        type: 'asset',
+        fileName: 'projetos/index.html',
+        source: String(inicio.source).replace('</head>', () => `  <link rel="canonical" href="${SITE}/" />\n  </head>`),
+      })
       const usados = new Set<string>()
       for (const ficha of fichas) {
         if (!/^[a-z0-9-]+$/.test(ficha.slug)) this.error(`Projeto "${ficha.title}": o slug "${ficha.slug}" só pode ter letras minúsculas sem acento, números e hífen.`)
