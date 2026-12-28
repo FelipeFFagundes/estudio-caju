@@ -7,6 +7,16 @@
   font-display: swap;
 }
 
+/* Stands in while Cocomat loads, stretched to the same width so the lines do not move when it arrives */
+@font-face {
+  font-family: 'Cocomat reserva';
+  src: local('Segoe UI'), local('Helvetica Neue'), local('Roboto'), local('Arial');
+  size-adjust: 108%;
+  ascent-override: 81%;
+  descent-override: 41%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: 'Virtual';
   src: url('./fonts/virtual-regular.ttf') format('truetype');

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { Algarismos } from './Algarismos';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 
 // `origem` is the control that opened the viewer: it gets the keyboard focus back on closing.
@@ -145,7 +146,7 @@ export function Lightbox({ galeria, onChange }: { galeria: Galeria | null; onCha
         <div className="lightbox__topo">
           <DialogTitle className="lightbox__titulo">{g?.title}</DialogTitle>
           <DialogDescription className={total > 1 ? 'lightbox__conta' : 'sr-only'} aria-live="polite">
-            {g && total > 1 ? `${g.index + 1} de ${total}` : 'Imagem ampliada'}
+            <Algarismos>{g && total > 1 ? `${g.index + 1} de ${total}` : 'Imagem ampliada'}</Algarismos>
           </DialogDescription>
         </div>
 

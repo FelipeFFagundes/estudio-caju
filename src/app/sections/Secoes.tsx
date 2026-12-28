@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Maximize2 } from 'lucide-react';
 import { contato, iconeDoPrograma, imagens, programas, projetos, servicos, sobre, socias, type Projeto } from '../data';
+import { Algarismos } from '../components/Algarismos';
 import type { Galeria } from '../components/Lightbox';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '../components/ui/carousel';
 
@@ -151,7 +152,7 @@ function GaleriaProjeto({ projeto, abrir }: { projeto: Projeto; abrir: Abrir }) 
         <CarouselNext className="projeto__seta" />
         <p className="projeto__conta" aria-live="polite">
           <span className="sr-only">Imagem </span>
-          {atual + 1} de {images.length}
+          <Algarismos>{`${atual + 1} de ${images.length}`}</Algarismos>
         </p>
         <button
           ref={botao}
@@ -193,8 +194,8 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
               <dl className="projeto__ficha">
                 <div><dt>Tipo</dt><dd>{p.category}</dd></div>
                 <div><dt>Localização</dt><dd>{p.location}</dd></div>
-                <div><dt>Área</dt><dd>{p.area}</dd></div>
-                <div><dt>Ano</dt><dd>{p.year}</dd></div>
+                <div><dt>Área</dt><dd><Algarismos>{p.area}</Algarismos></dd></div>
+                <div><dt>Ano</dt><dd><Algarismos>{p.year}</Algarismos></dd></div>
                 <div><dt>Cliente</dt><dd>{p.client}</dd></div>
               </dl>
             </li>
