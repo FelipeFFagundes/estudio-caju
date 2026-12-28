@@ -57,7 +57,7 @@ export function Sobre({ abrir }: { abrir: Abrir }) {
               {destacarFrente(p)}
             </p>
           ))}
-          <p className="sobre__fecho">{sobre.fecho}</p>
+          <p>{sobre.fecho}</p>
         </div>
         <ul className="equipe">
           {socias.map((s, i) => (
@@ -278,7 +278,7 @@ export function Contato({ referencia }: { referencia?: string }) {
   return (
     <section id="contato" className="section section--blush">
       <div className="container">
-        <div className="section__intro section__intro--centro" data-reveal>
+        <div className="section__intro" data-reveal>
           <h2>Entre em contato</h2>
           <p>Pronto para começar? Vamos conversar sobre como podemos ajudar no seu próximo projeto.</p>
         </div>
