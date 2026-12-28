@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowUpRight, Maximize2 } from 'lucide-react';
 import { contato, iconeDoPrograma, imagens, programas, projetos, servicos, sobre, socias, type Projeto } from '../data';
 import type { Galeria } from '../components/Lightbox';
@@ -33,17 +33,28 @@ export function Hero() {
   );
 }
 
+// Colours the name of each front, so the two columns are told apart at a glance. The words stay as written.
+const destacarFrente = (texto: string) =>
+  texto
+    .split(/(Projeto Caju|Projeto Castanha)/)
+    .map((parte, i) => (i % 2 ? <strong key={parte}>{parte}</strong> : parte));
+
 export function Sobre({ abrir }: { abrir: Abrir }) {
   return (
-    <section id="sobre" className="section section--caju">
+    <section id="sobre" className="section">
       <div className="container">
         <div className="section__intro" data-reveal>
           <h2>Sobre nós</h2>
         </div>
-        <div className="sobre__texto" data-reveal>
-          {sobre.map((p) => (
-            <p key={p.slice(0, 20)}>{p}</p>
+        <div className="sobre" data-reveal>
+          <p className="sobre__abertura">{sobre.abertura}</p>
+          <p>{sobre.nome}</p>
+          {sobre.frentes.map((p) => (
+            <p key={p} className="sobre__frente">
+              {destacarFrente(p)}
+            </p>
           ))}
+          <p className="sobre__fecho">{sobre.fecho}</p>
         </div>
         <ul className="equipe">
           {socias.map((s, i) => (
@@ -78,6 +89,24 @@ export function ProjetoCaju({ abrir }: { abrir: Abrir }) {
             Com o Projeto Caju, você ganha mais tempo para focar na captação de novos clientes,
             enquanto cuidamos do desenvolvimento técnico dos seus projetos.
           </p>
+        </div>
+        <ul className="servicos">
+          {servicos.map((s, i) => (
+            <li key={s.title} data-reveal style={delay(i * 90)}>
+              <button
+                type="button"
+                className="frame zoom"
+                aria-label={`Ampliar imagem de ${s.title}`}
+                onClick={(e) => abrir({ images: [s.image], index: 0, title: s.title, origem: e.currentTarget })}
+              >
+                <img src={s.image} alt={s.title} className={s.prancha ? 'fit-contain' : undefined} loading="lazy" />
+              </button>
+              <h3>{s.title}</h3>
+              <p>{s.description}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="servicos__base">
           <ul className="programas" aria-label="Programas que usamos">
             {programas.map((p) => {
               const icone = iconeDoPrograma(p);
@@ -89,24 +118,6 @@ export function ProjetoCaju({ abrir }: { abrir: Abrir }) {
               );
             })}
           </ul>
-        </div>
-        <ul className="servicos">
-          {servicos.map((s, i) => (
-            <li key={s.title} data-reveal style={delay(i * 90)}>
-              <button
-                type="button"
-                className="frame zoom"
-                aria-label={`Ampliar imagem de ${s.title}`}
-                onClick={(e) => abrir({ images: [s.image], index: 0, title: s.title, origem: e.currentTarget })}
-              >
-                <img src={s.image} alt={s.title} loading="lazy" />
-              </button>
-              <h3>{s.title}</h3>
-              <p>{s.description}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="center">
           <a href="#contato" className="button">
             Solicitar orçamento
           </a>
@@ -167,6 +178,43 @@ function GaleriaProjeto({ projeto, abrir }: { projeto: Projeto; abrir: Abrir }) 
   );
 }
 
+// On phones the description starts cut to a few lines (site.css) and opens in place.
+// The button only exists while there is text left to show.
+function Descricao({ projeto }: { projeto: Projeto }) {
+  const [aberta, setAberta] = useState(false);
+  const [cortada, setCortada] = useState(false);
+  const texto = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    const el = texto.current;
+    if (!el || aberta) return;
+    const medidor = new ResizeObserver(() => setCortada(el.scrollHeight > el.clientHeight + 1));
+    medidor.observe(el);
+    return () => medidor.disconnect();
+  }, [aberta]);
+
+  const alternar = () => {
+    setAberta(!aberta);
+    // Closing pulls the button up the page: bring the start of the text back into view with it
+    if (aberta) requestAnimationFrame(() => texto.current?.scrollIntoView({ block: 'nearest' }));
+  };
+
+  return (
+    <>
+      <p ref={texto} id={id} className={`projeto__descricao${aberta ? ' is-aberta' : ''}`}>
+        {projeto.description}
+      </p>
+      {cortada && (
+        <button type="button" className="projeto__mais" aria-expanded={aberta} aria-controls={id} onClick={alternar}>
+          {aberta ? 'Ler menos' : 'Ler mais'}
+          <span className="sr-only"> sobre {projeto.title}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 export function Projetos({ abrir }: { abrir: Abrir }) {
   return (
     <section id="projetos" className="section section--caju">
@@ -180,15 +228,7 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
             <li key={p.title} className="projeto" data-reveal>
               <GaleriaProjeto projeto={p} abrir={abrir} />
 
-              <div className="projeto__texto">
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
-                <ul className="projeto__tools" aria-label="Programas usados">
-                  {p.tools.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </div>
+              <h3>{p.title}</h3>
 
               <dl className="projeto__ficha">
                 <div><dt>Tipo</dt><dd>{p.category}</dd></div>
@@ -197,6 +237,15 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
                 <div><dt>Ano</dt><dd>{p.year}</dd></div>
                 <div><dt>Cliente</dt><dd>{p.client}</dd></div>
               </dl>
+
+              <div className="projeto__texto">
+                <Descricao projeto={p} />
+                <ul className="projeto__tools" aria-label="Programas usados">
+                  {p.tools.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
             </li>
           ))}
         </ul>
@@ -209,9 +258,9 @@ export function Contato() {
   const mensagem = 'Olá, Estúdio Caju! Gostaria de um orçamento.';
   const [usuario, dominio] = contato.email.split('@');
   return (
-    <section id="contato" className="section">
+    <section id="contato" className="section section--blush">
       <div className="container container--narrow">
-        <div className="section__intro" data-reveal>
+        <div className="section__intro section__intro--centro" data-reveal>
           <h2>Entre em contato</h2>
           <p>Pronto para começar? Vamos conversar sobre como podemos ajudar no seu próximo projeto.</p>
         </div>

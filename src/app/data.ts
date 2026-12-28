@@ -33,21 +33,27 @@ export const contato = {
 
 export const nav = [
   { id: 'inicio', label: 'Início' },
-  { id: 'projetos', label: 'Projetos' },
   { id: 'projeto-caju', label: 'Serviços' },
+  { id: 'projetos', label: 'Projetos' },
   { id: 'sobre', label: 'Sobre' },
   { id: 'contato', label: 'Contato' },
 ];
 
 export const imagens = { quarto01 };
 
-export const sobre = [
-  'Olá, somos o Estúdio Caju, uma marca inspirada na fruta que une, em uma única forma, o fruto e a castanha. Assim como o caju, acreditamos que um bom projeto é resultado da integração entre diferentes etapas, formando um processo completo e coeso.',
-  'O nome também representa a união de duas colegas: Catarina e Anna Júlia, que compartilham o cuidado com aquilo que é essencial em cada projeto: o cuidado com os detalhes e a qualidade em cada entrega.',
-  'Nossa atuação se divide em duas frentes: o Projeto Caju, voltado para a parceria com profissionais da área de interiores, funcionando como um apoio técnico especializado no desenvolvimento de desenhos 2D e 3D, contribuindo para otimizar o tempo dos profissionais com precisão e qualidade.',
-  'Já o Projeto Castanha traduz a nossa essência por meio de projetos autorais, desenvolvidos com sofisticação, sensibilidade e funcionalidade, sempre buscando atender às necessidades de cada cliente.',
-  'Independentemente da modalidade, nossa essência permanece a mesma: acreditamos que a proximidade com o cliente e a integração entre todas as etapas projetuais resultam em soluções completas, bem executadas e cheias de significado, assim como o CAJU!',
-];
+export const sobre = {
+  abertura:
+    'Olá, somos o Estúdio Caju, uma marca inspirada na fruta que une, em uma única forma, o fruto e a castanha. Assim como o caju, acreditamos que um bom projeto é resultado da integração entre diferentes etapas, formando um processo completo e coeso.',
+  nome:
+    'O nome também representa a união de duas colegas: Catarina e Anna Júlia, que compartilham o cuidado com aquilo que é essencial em cada projeto: o cuidado com os detalhes e a qualidade em cada entrega.',
+  // The two fronts, shown side by side
+  frentes: [
+    'Nossa atuação se divide em duas frentes: o Projeto Caju, voltado para a parceria com profissionais da área de interiores, funcionando como um apoio técnico especializado no desenvolvimento de desenhos 2D e 3D, contribuindo para otimizar o tempo dos profissionais com precisão e qualidade.',
+    'Já o Projeto Castanha traduz a nossa essência por meio de projetos autorais, desenvolvidos com sofisticação, sensibilidade e funcionalidade, sempre buscando atender às necessidades de cada cliente.',
+  ],
+  fecho:
+    'Independentemente da modalidade, nossa essência permanece a mesma: acreditamos que a proximidade com o cliente e a integração entre todas as etapas projetuais resultam em soluções completas, bem executadas e cheias de significado, assim como o CAJU!',
+};
 
 export const socias = [
   {
@@ -64,6 +70,7 @@ export const socias = [
 
 export const programas = ['AutoCAD', 'SketchUp', 'Layout', 'Revit', 'Archicad', 'Enscape', 'Lumion'];
 
+// prancha: a technical sheet, shown whole inside a frame instead of filling it
 export const servicos = [
   {
     title: 'Modelagem 3D + Renderização',
@@ -76,12 +83,14 @@ export const servicos = [
     description:
       'O detalhamento de obra é feito com os desenhos técnicos que você está acostumado a apresentar em seus projetos, como: planta de forro, planta de paginação, planta de luminotécnica.',
     image: obra,
+    prancha: true,
   },
   {
     title: 'Detalhamento de Marcenaria',
     description:
       'Desenhos técnicos que mostram como os móveis serão instalados, com todas as medidas, materiais e acabamentos necessários para a execução.',
     image: marcenaria,
+    prancha: true,
   },
 ];
 

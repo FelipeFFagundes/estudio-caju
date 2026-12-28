@@ -71,12 +71,6 @@ a { color: inherit; }
 
 .container--narrow { max-width: 960px; }
 
-.center {
-  display: flex;
-  justify-content: center;
-  margin-top: 56px;
-}
-
 /* ---------- Buttons and wordmark ---------- */
 
 .button {
@@ -285,15 +279,18 @@ a { color: inherit; }
 
 /* ---------- Sections ---------- */
 
-.section { padding: clamp(88px, 10vw, 144px) 0; }
+.section { padding: clamp(64px, 7vw, 96px) 0 clamp(72px, 8vw, 112px); }
 
 .section--caju { background: var(--caju-deep); color: #fff; }
+.section--blush { background: var(--blush); }
 
+/* Headings start on the same left edge as the content. Only the closing call, Contato, is centred */
 .section__intro {
   max-width: 720px;
-  margin: 0 auto clamp(40px, 5vw, 64px);
-  text-align: center;
+  margin-bottom: clamp(32px, 4vw, 56px);
 }
+
+.section__intro--centro { margin-inline: auto; text-align: center; }
 
 .section__intro h2 {
   font-size: clamp(36px, 4.4vw, 56px);
@@ -311,32 +308,25 @@ a { color: inherit; }
 .section h3 { font-size: 24px; }
 
 /* Sobre */
-/* Intro text in two balanced columns so the section fits one screen */
-.sobre__texto {
-  columns: 2;
-  column-gap: 48px;
-  max-width: 1080px;
-  margin: 0 auto 64px;
+/* The opening leads in larger type, the two fronts sit side by side, and the closing answers to both.
+   Same columns and gap as the partners below, so every left edge lines up */
+.sobre {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+  margin-bottom: 64px;
 }
 
-/* Justified with hyphenation: even edges in the two columns, no wide gaps */
-.sobre__texto p {
-  text-align: justify;
-  hyphens: auto;
-  orphans: 3;
-  widows: 3;
-  margin-bottom: 16px;
-  font-size: 18px;
-  line-height: 1.6;
-}
+.sobre p { max-width: 512px; font-size: 18px; }
+.sobre .sobre__abertura { font-size: clamp(21px, 2vw, 27px); line-height: 1.4; }
+.sobre .sobre__fecho { grid-column: 1 / -1; max-width: 35em; }
+.sobre__frente strong { font-weight: 400; color: var(--caju-ink); }
 
 /* Each partner: photo beside her bio, on a tone-step panel */
 .equipe {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  max-width: 1080px;
-  margin: 0 auto;
 }
 
 .equipe li {
@@ -346,7 +336,7 @@ a { color: inherit; }
   align-items: start;
   padding: 24px;
   border-radius: 24px;
-  background: var(--caju-ink);
+  background: var(--blush);
 }
 
 .equipe img {
@@ -357,23 +347,20 @@ a { color: inherit; }
 }
 
 .equipe .zoom { border-radius: var(--radius); }
-.equipe h3 { margin-bottom: 8px; }
+.equipe h3 { margin-bottom: 8px; color: var(--caju-ink); }
 .equipe p { font-size: 16px; line-height: 1.55; }
 
 /* Projeto Caju */
-.programas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 32px;
-}
+/* The programs close the list of services, and the quote button follows them */
+.servicos__base { display: grid; justify-items: start; gap: 32px; margin-top: 56px; }
+
+.programas { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .programas li {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 22px;
+  padding: 10px 16px;
   border-radius: 999px;
   background: var(--blush);
 }
@@ -382,6 +369,16 @@ a { color: inherit; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 40px 32px;
+}
+
+/* Clickable pictures open the lightbox. Kept before .frame, whose blush background must win over this reset */
+.zoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
 
 .frame {
@@ -402,7 +399,8 @@ a { color: inherit; }
   transition: transform 600ms var(--ease-out);
 }
 
-.frame img.fit-contain { object-fit: contain; padding: 12px; }
+/* Technical sheets show whole, with the blush around them as a mat */
+.frame img.fit-contain { object-fit: contain; padding: 16px; }
 
 li:hover > .frame img { transform: scale(1.04); }
 
@@ -411,30 +409,24 @@ li:hover > .frame img { transform: scale(1.04); }
 
 .programas img { width: 24px; height: 24px; object-fit: contain; }
 
-/* Clickable pictures open the lightbox */
-.zoom {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-}
-
 .servicos .frame img { object-position: center; }
 
 
-/* Nossos projetos: one card per project. The drawing leads, and its data runs along the bottom */
+/* Nossos projetos: one card per project. The drawing leads, and its data runs along the bottom.
+   Below 1100px everything stacks, with the data right after the title */
 .projetos { display: grid; gap: 40px; }
 
 .projeto {
+  --borda: clamp(20px, 4vw, 48px);
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template: 'galeria titulo' auto 'galeria texto' 1fr 'ficha ficha' auto / minmax(0, 1.4fr) minmax(0, 1fr);
   overflow: hidden;
   border-radius: 24px;
   background: var(--paper);
   color: var(--ink);
 }
+
+.projeto__galeria { grid-area: galeria; }
 
 /* Same proportion as the sheets (A series), so every drawing shows whole */
 .projeto__slide { aspect-ratio: 1.414; background: var(--blush); cursor: zoom-in; }
@@ -465,12 +457,27 @@ li:hover > .frame img { transform: scale(1.04); }
 
 .projeto__ampliar:hover { background: var(--blush); }
 
-.projeto__texto { padding: clamp(28px, 4vw, 48px); }
+.projeto h3 { grid-area: titulo; padding: var(--borda) var(--borda) 16px; font-size: 30px; color: var(--caju-ink); }
 
-.projeto h3 { margin: 0 0 16px; font-size: 30px; color: var(--caju-ink); }
+.projeto__texto { grid-area: texto; padding: 0 var(--borda) var(--borda); }
+
+/* Only phones cut the description, so only they show this button */
+.projeto__mais {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--caju-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 
 .projeto__ficha {
-  grid-column: 1 / -1;
+  grid-area: ficha;
   display: grid;
   grid-template-columns: 1.3fr 1.2fr 0.5fr 0.5fr 1.5fr;
   gap: 16px;
@@ -581,7 +588,7 @@ li:hover > .frame img { transform: scale(1.04); }
   background: #fff;
   text-align: center;
   text-decoration: none;
-  transition: transform 250ms var(--ease-out), background-color 250ms ease;
+  transition: transform 250ms var(--ease-out);
 }
 
 .contato h3,
@@ -602,7 +609,8 @@ li:hover > .frame img { transform: scale(1.04); }
 
 .contato__acao svg { transition: transform 250ms var(--ease-out); }
 
-a.contato:hover { transform: translateY(-4px); background: var(--blush); }
+a.contato:hover { transform: translateY(-4px); }
+a.contato:hover .contato__acao { text-decoration-thickness: 2px; }
 a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
 
 /* Rodapé */
@@ -636,8 +644,11 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
 /* ---------- Tablet and phone ---------- */
 
 @media (max-width: 1100px) {
-  .projeto { grid-template-columns: minmax(0, 1fr); }
-  .projeto__texto > p { max-width: 68ch; }
+  .projeto { grid-template: 'galeria' 'titulo' 'ficha' 'texto' / minmax(0, 1fr); }
+  .projeto__ficha { padding-inline: var(--borda); }
+  .projeto__texto { padding-top: 24px; }
+  /* In em, not ch: the zero of Cocomat is a wide circle, so ch lets lines run past 100 characters */
+  .projeto__texto > p { max-width: 34em; }
 }
 
 @media (max-width: 900px) {
@@ -647,12 +658,25 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
   .bar__sheet { display: grid; }
 
   .servicos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .equipe { grid-template-columns: 1fr; max-width: 680px; }
+  .equipe { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {
-  .projeto__ficha { grid-template-columns: 1fr 1fr; }
-  .projeto__ficha div:first-child { grid-column: 1 / -1; }
+  /* Type and client take a line each; place, area and year share the one between them */
+  .projeto__ficha { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px 16px; }
+  .projeto__ficha div:first-child,
+  .projeto__ficha div:last-child { grid-column: 1 / -1; }
+  .projeto__ficha div:nth-child(3) { white-space: nowrap; }
+
+  .projeto__descricao:not(.is-aberta) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+
+  .projeto__mais { display: inline-flex; }
+  .projeto__tools { margin-top: 12px; }
 
   /* Phone viewer: controls at the bottom, within reach of the thumb */
   .lightbox { grid-template: 'topo' auto 'palco' minmax(0, 1fr) 'controles' auto / minmax(0, 1fr); }
@@ -664,12 +688,9 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
   .contatos,
   .equipe { grid-template-columns: 1fr; }
 
-  .sobre__texto { columns: 1; }
+  .sobre { grid-template-columns: 1fr; gap: 20px; margin-bottom: 48px; }
   .rodape { grid-template-columns: 1fr; }
   .rodape__links ul { justify-content: flex-start; }
-  /* Narrow columns justify badly (word gaps), so phones read left-aligned */
-  .sobre__texto p,
-  .equipe p { text-align: left; }
   .equipe li { grid-template-columns: 1fr; padding: 16px; }
   .equipe img { aspect-ratio: 4 / 5; }
 }
