@@ -1,4 +1,5 @@
 import { contato, nav } from '../data';
+import { Algarismos } from '../components/Algarismos';
 import { Wordmark } from '../components/Wordmark';
 
 export function Rodape() {
@@ -17,7 +18,7 @@ export function Rodape() {
           </li>
         </ul>
       </nav>
-      <p className="rodape__nota">© {new Date().getFullYear()} Estúdio Caju · Porto Alegre, RS</p>
+      <p className="rodape__nota">© <Algarismos>{String(new Date().getFullYear())}</Algarismos> Estúdio Caju · Porto Alegre, RS</p>
     </footer>
   );
 }
