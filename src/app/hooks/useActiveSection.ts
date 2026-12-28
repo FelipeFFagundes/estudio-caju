@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 // Returns the id of the section crossing the upper third of the viewport, for the nav's current link.
-export function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState(ids[0]);
+export function useActiveSection(ids: string[], inicial: string) {
+  const [active, setActive] = useState(inicial);
 
   useEffect(() => {
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);

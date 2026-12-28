@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowUpRight, Maximize2 } from 'lucide-react';
-import { contato, iconeDoPrograma, imagens, programas, projetos, servicos, sobre, socias, type Projeto } from '../data';
+import { contato, enderecoDoProjeto, iconeDoPrograma, imagens, linkDoWhatsApp, programas, projetos, servicos, sobre, socias, type Projeto } from '../data';
+import { saudacao } from '../orcamento';
 import { Algarismos } from '../components/Algarismos';
 import type { Galeria } from '../components/Lightbox';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '../components/ui/carousel';
+import { Orcamento } from './Orcamento';
 
-type Abrir = (g: Galeria) => void;
+export type Abrir = (g: Galeria) => void;
 
 const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as React.CSSProperties;
 
@@ -216,6 +218,28 @@ function Descricao({ projeto }: { projeto: Projeto }) {
   );
 }
 
+export function FichaDoProjeto({ projeto: p }: { projeto: Projeto }) {
+  return (
+    <dl className="projeto__ficha">
+      <div><dt>Tipo</dt><dd>{p.category}</dd></div>
+      <div><dt>Localização</dt><dd>{p.location}</dd></div>
+      <div><dt>Área</dt><dd><Algarismos>{p.area}</Algarismos></dd></div>
+      <div><dt>Ano</dt><dd><Algarismos>{p.year}</Algarismos></dd></div>
+      <div><dt>Cliente</dt><dd>{p.client}</dd></div>
+    </dl>
+  );
+}
+
+export function ProgramasDoProjeto({ projeto }: { projeto: Projeto }) {
+  return (
+    <ul className="projeto__tools" aria-label="Programas usados">
+      {projeto.tools.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function Projetos({ abrir }: { abrir: Abrir }) {
   return (
     <section id="projetos" className="section section--caju">
@@ -231,21 +255,14 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
 
               <h3>{p.title}</h3>
 
-              <dl className="projeto__ficha">
-                <div><dt>Tipo</dt><dd>{p.category}</dd></div>
-                <div><dt>Localização</dt><dd>{p.location}</dd></div>
-                <div><dt>Área</dt><dd><Algarismos>{p.area}</Algarismos></dd></div>
-                <div><dt>Ano</dt><dd><Algarismos>{p.year}</Algarismos></dd></div>
-                <div><dt>Cliente</dt><dd>{p.client}</dd></div>
-              </dl>
+              <FichaDoProjeto projeto={p} />
 
               <div className="projeto__texto">
                 <Descricao projeto={p} />
-                <ul className="projeto__tools" aria-label="Programas usados">
-                  {p.tools.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
+                <ProgramasDoProjeto projeto={p} />
+                <a href={enderecoDoProjeto(p)} className="button projeto__link">
+                  Ver projeto<span className="sr-only"> {p.title}</span>
+                </a>
               </div>
             </li>
           ))}
@@ -255,43 +272,43 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
   );
 }
 
-export function Contato() {
-  const mensagem = 'Olá, Estúdio Caju! Gostaria de um orçamento.';
+// `referencia` is the project whose page is open: the quote form cites it.
+export function Contato({ referencia }: { referencia?: string }) {
   const [usuario, dominio] = contato.email.split('@');
   return (
     <section id="contato" className="section section--blush">
-      <div className="container container--narrow">
+      <div className="container">
         <div className="section__intro section__intro--centro" data-reveal>
           <h2>Entre em contato</h2>
           <p>Pronto para começar? Vamos conversar sobre como podemos ajudar no seu próximo projeto.</p>
         </div>
-        <ul className="contatos" data-reveal>
-          <li>
-            <a
-              className="contato"
-              href={`https://wa.me/${contato.whatsapp}?text=${encodeURIComponent(mensagem)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <h3>WhatsApp</h3>
-              <span className="contato__valor">{contato.telefone}</span>
-              <span className="contato__acao">Iniciar conversa <ArrowUpRight size={16} aria-hidden="true" /></span>
-            </a>
-          </li>
-          <li>
-            <a className="contato" href={`mailto:${contato.email}`}>
-              <h3>E-mail</h3>
-              <span className="contato__valor">
-                {usuario}
-                <wbr />@{dominio}
-              </span>
-              <span className="contato__acao">Enviar e-mail <ArrowUpRight size={16} aria-hidden="true" /></span>
-            </a>
-          </li>
-        </ul>
-        <div className="contatos__local">
-          <h3>Localização</h3>
-          <p className="contato__valor">{contato.cidade}, Brasil</p>
+        <div className="contato-area">
+          <Orcamento referencia={referencia} />
+          <div className="contato-area__direto">
+            <ul className="contatos">
+              <li>
+                <a className="contato" href={linkDoWhatsApp(saudacao)} target="_blank" rel="noopener noreferrer">
+                  <h3>WhatsApp</h3>
+                  <span className="contato__valor">{contato.telefone}</span>
+                  <span className="contato__acao">Iniciar conversa <ArrowUpRight size={16} aria-hidden="true" /></span>
+                </a>
+              </li>
+              <li>
+                <a className="contato" href={`mailto:${contato.email}`}>
+                  <h3>E-mail</h3>
+                  <span className="contato__valor">
+                    {usuario}
+                    <wbr />@{dominio}
+                  </span>
+                  <span className="contato__acao">Enviar e-mail <ArrowUpRight size={16} aria-hidden="true" /></span>
+                </a>
+              </li>
+            </ul>
+            <div className="contatos__local">
+              <h3>Localização</h3>
+              <p className="contato__valor">{contato.cidade}, Brasil</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

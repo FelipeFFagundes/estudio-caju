@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { nav } from '../data';
+import { linkDaSecao, nav, projetoAberto } from '../data';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { Wordmark } from './Wordmark';
 
@@ -7,7 +7,7 @@ const ids = nav.map((item) => item.id);
 
 export function NavBar() {
   const [open, setOpen] = useState(false);
-  const active = useActiveSection(ids);
+  const active = useActiveSection(ids, projetoAberto ? 'projetos' : ids[0]);
 
   useEffect(() => {
     if (!open) return;
@@ -19,14 +19,14 @@ export function NavBar() {
   return (
     <nav className="bar" aria-label="Principal">
       <div className="bar__inner">
-        <a href="#inicio" className="bar__mark" aria-label="Estúdio Caju, voltar ao início">
+        <a href={linkDaSecao('inicio')} className="bar__mark" aria-label="Estúdio Caju, voltar ao início">
           <Wordmark aria-hidden />
         </a>
 
         <ul className="bar__links">
           {nav.map((item) => (
             <li key={item.id}>
-              <a href={`#${item.id}`} aria-current={active === item.id ? 'true' : undefined}>
+              <a href={linkDaSecao(item.id)} aria-current={active === item.id ? 'true' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -59,7 +59,7 @@ export function NavBar() {
         {nav.map((item) => (
           <li key={item.id}>
             <a
-              href={`#${item.id}`}
+              href={linkDaSecao(item.id)}
               aria-current={active === item.id ? 'true' : undefined}
               onClick={() => setOpen(false)}
             >

@@ -1,4 +1,4 @@
-import { contato, nav } from '../data';
+import { contato, linkDaSecao, nav } from '../data';
 import { Algarismos } from '../components/Algarismos';
 import { Wordmark } from '../components/Wordmark';
 
@@ -10,7 +10,7 @@ export function Rodape() {
         <ul>
           {nav.map((item) => (
             <li key={item.id}>
-              <a href={`#${item.id}`}>{item.label}</a>
+              <a href={linkDaSecao(item.id)}>{item.label}</a>
             </li>
           ))}
           <li>

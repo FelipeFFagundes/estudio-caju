@@ -4,15 +4,9 @@ import obra from '../images/02-Obra/detalhamento_de_obra.jpg';
 import render01 from '../images/03-Render/render-01.jpeg';
 import annaJulia from '../images/pessoas/AnnaJuliaImg.jpg';
 import catarina from '../images/pessoas/CatarinaImg.jpg';
+import { fichas, type Ficha } from './projetos';
 
 type UrlGlob = Record<string, string>;
-
-// Every image dropped into a project's folder joins its gallery, in file-name order.
-const galeria = (glob: UrlGlob) =>
-  Object.entries(glob)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([, url]) => url);
-
 
 // Software icons: a file named after the software (e.g. autocad.png) in
 // src/images/software-icons/ is picked up automatically.
@@ -30,6 +24,9 @@ export const contato = {
   email: 'projetos.estudiocaju@gmail.com',
   cidade: 'Porto Alegre, RS',
 };
+
+export const linkDoWhatsApp = (mensagem: string) =>
+  `https://wa.me/${contato.whatsapp}?text=${encodeURIComponent(mensagem)}`;
 
 export const nav = [
   { id: 'inicio', label: 'Início' },
@@ -94,53 +91,35 @@ export const servicos = [
   },
 ];
 
-export type Projeto = {
-  title: string;
-  category: string;
-  description: string;
-  location: string;
-  area: string;
-  year: string;
-  client: string;
-  tools: string[];
-  images: string[];
-};
+const PROJETOS = '../images/projetos';
+const imagensDosProjetos = import.meta.glob('../images/projetos/*/*.*', { eager: true, query: '?url', import: 'default' }) as UrlGlob;
+const capasDosProjetos = import.meta.glob('../images/projetos/*/capa/{desenho,3d}.*', { eager: true, query: '?url', import: 'default' }) as UrlGlob;
 
-export const projetos: Projeto[] = [
-  {
-    title: 'Petshop PetPlantar',
-    category: 'Projeto Executivo Completo',
-    description:
-      'O projeto da PetPlantar pela designer de interiores Paula Bernau foi um projeto em que o Estúdio Caju teve uma participação significativa ao longo das etapas. Iniciamos o projeto no levantamento e passamos esse levantamento para o 3D; para a modelagem inicial foi usado o SketchUp. Na etapa seguinte, a nossa cliente lançou algumas propostas para o projeto e nós as modelamos no 3D. Aprovada a proposta, migramos para o Revit e graficamos o projeto executivo e o detalhamento de marcenaria. Para a Pet entregamos a renderização do projeto em Lumion, um PDF com o projeto executivo e um PDF com o detalhamento de marcenaria.',
-    location: 'Porto Alegre, RS',
-    area: '80 m²',
-    year: '2026',
-    client: 'Paula Bernau',
-    tools: ['Revit', 'SketchUp', 'Lumion'],
-    images: galeria(import.meta.glob('../images/projetos/projeto1/*', { eager: true, query: '?url', import: 'default' }) as UrlGlob),
-  },
-  {
-    title: 'Apartamento Pippa',
-    category: 'Detalhamento de Marcenaria',
-    description:
-      'No projeto do Ap. Pippa pelo escritório Campo, o Estúdio Caju entrou na etapa de detalhamento de marcenaria, dessa vez em AutoCAD. Realizamos o detalhamento de marcenaria por ambiente com plantas baixas, cortes e detalhes específicos para que fique claro o entendimento para o marceneiro. Foi entregue ao cliente um caderno de marcenaria em PDF.',
-    location: 'Porto Alegre, RS',
-    area: '165 m²',
-    year: '2026',
-    client: 'Campo Arquitetura e Engenharia',
-    tools: ['AutoCAD'],
-    images: galeria(import.meta.glob('../images/projetos/projeto2/*', { eager: true, query: '?url', import: 'default' }) as UrlGlob),
-  },
-  {
-    title: 'Apartamento Vila Bela',
-    category: 'Detalhamento de Marcenaria',
-    description:
-      'No projeto do Ap. Vila Bela pela arq. Tuane Valim, o Estúdio Caju também entrou no detalhamento de marcenaria. Como o projeto era um apartamento pequeno, realizamos o detalhamento de forma geral, no Layout do SketchUp, com a mesma metodologia de planta baixa, cortes e detalhes específicos. Foi entregue ao cliente um caderno de marcenaria em PDF.',
-    location: 'Porto Alegre, RS',
-    area: '43 m²',
-    year: '2025',
-    client: 'Tuane Valim',
-    tools: ['SketchUp', 'Layout'],
-    images: galeria(import.meta.glob('../images/projetos/projeto3/*', { eager: true, query: '?url', import: 'default' }) as UrlGlob),
-  },
-];
+// Every image dropped into a project's folder joins its gallery, in file-name order.
+const galeria = (pasta: string) =>
+  Object.entries(imagensDosProjetos)
+    .filter(([caminho]) => caminho.startsWith(`${PROJETOS}/${pasta}/`))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, url]) => url);
+
+const capa = (pasta: string, nome: string) =>
+  Object.entries(capasDosProjetos).find(([caminho]) => caminho.startsWith(`${PROJETOS}/${pasta}/capa/${nome}.`))?.[1];
+
+// desenho and tresD show the same view of the project, side by side at the top of its page
+export type Projeto = Ficha & { images: string[]; desenho?: string; tresD?: string };
+
+export const projetos: Projeto[] = fichas.map((ficha) => ({
+  ...ficha,
+  images: galeria(ficha.pasta),
+  desenho: capa(ficha.pasta, 'desenho'),
+  tresD: capa(ficha.pasta, '3d'),
+}));
+
+export const enderecoDoProjeto = (projeto: Ficha) => `/projetos/${projeto.slug}/`;
+
+// The project whose page is open, or undefined on the home page. Pages change through normal links, so it never changes while one is open.
+const slugAberto = location.pathname.match(/^\/projetos\/([^/]+)/)?.[1];
+export const projetoAberto = projetos.find((p) => p.slug === slugAberto);
+
+// The sections live on the home page. Contato closes every page, so its link stays on the one that is open.
+export const linkDaSecao = (id: string) => (projetoAberto && id !== 'contato' ? `/#${id}` : `#${id}`);
