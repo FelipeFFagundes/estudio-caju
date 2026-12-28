@@ -33,9 +33,9 @@ export const contato = {
 
 export const nav = [
   { id: 'inicio', label: 'Início' },
-  { id: 'sobre', label: 'Sobre' },
-  { id: 'projeto-caju', label: 'Projeto Caju' },
   { id: 'projetos', label: 'Projetos' },
+  { id: 'projeto-caju', label: 'Serviços' },
+  { id: 'sobre', label: 'Sobre' },
   { id: 'contato', label: 'Contato' },
 ];
 
@@ -123,10 +123,10 @@ export const projetos: Projeto[] = [
     images: galeria(import.meta.glob('../images/projetos/projeto2/*', { eager: true, query: '?url', import: 'default' }) as UrlGlob),
   },
   {
-    title: 'Apartamento Vila Bela 1616',
+    title: 'Apartamento Vila Bela',
     category: 'Detalhamento de Marcenaria',
     description:
-      'No projeto do Ap. Vila Bela 1616 pela arq. Tuane Valim, o Estúdio Caju também entrou no detalhamento de marcenaria. Como o projeto era um apartamento pequeno, realizamos o detalhamento de forma geral, no Layout do SketchUp, com a mesma metodologia de planta baixa, cortes e detalhes específicos. Foi entregue ao cliente um caderno de marcenaria em PDF.',
+      'No projeto do Ap. Vila Bela pela arq. Tuane Valim, o Estúdio Caju também entrou no detalhamento de marcenaria. Como o projeto era um apartamento pequeno, realizamos o detalhamento de forma geral, no Layout do SketchUp, com a mesma metodologia de planta baixa, cortes e detalhes específicos. Foi entregue ao cliente um caderno de marcenaria em PDF.',
     location: 'Porto Alegre, RS',
     area: '43 m²',
     year: '2025',

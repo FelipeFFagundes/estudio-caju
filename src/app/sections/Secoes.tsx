@@ -1,7 +1,8 @@
-import { ArrowUpRight } from 'lucide-react';
-import { contato, iconeDoPrograma, imagens, programas, projetos, servicos, sobre, socias } from '../data';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Maximize2 } from 'lucide-react';
+import { contato, iconeDoPrograma, imagens, programas, projetos, servicos, sobre, socias, type Projeto } from '../data';
 import type { Galeria } from '../components/Lightbox';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../components/ui/carousel';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '../components/ui/carousel';
 
 type Abrir = (g: Galeria) => void;
 
@@ -19,9 +20,14 @@ export function Hero() {
       <div className="hero__content">
         <h1>Otimizando processos no seu escritório</h1>
         <p>Detalhamento de obra, detalhamento de marcenaria, modelagem 3D e render.</p>
-        <a href="#projeto-caju" className="button button--light">
-          Conheça nossos serviços
-        </a>
+        <div className="hero__acoes">
+          <a href="#contato" className="button button--light">
+            Solicitar orçamento
+          </a>
+          <a href="#projeto-caju" className="button button--contorno">
+            Conheça nossos serviços
+          </a>
+        </div>
       </div>
     </header>
   );
@@ -46,7 +52,7 @@ export function Sobre({ abrir }: { abrir: Abrir }) {
                 type="button"
                 className="zoom"
                 aria-label={`Ampliar foto de ${s.name}`}
-                onClick={() => abrir({ images: [s.image], index: 0, title: s.name })}
+                onClick={(e) => abrir({ images: [s.image], index: 0, title: s.name, origem: e.currentTarget })}
               >
                 <img src={s.image} alt={`${s.name}, sentada ao lado de um piano`} loading="lazy" />
               </button>
@@ -67,7 +73,7 @@ export function ProjetoCaju({ abrir }: { abrir: Abrir }) {
     <section id="projeto-caju" className="section">
       <div className="container">
         <div className="section__intro" data-reveal>
-          <h2>Projeto Caju</h2>
+          <h2>Serviços</h2>
           <p>
             Com o Projeto Caju, você ganha mais tempo para focar na captação de novos clientes,
             enquanto cuidamos do desenvolvimento técnico dos seus projetos.
@@ -91,7 +97,7 @@ export function ProjetoCaju({ abrir }: { abrir: Abrir }) {
                 type="button"
                 className="frame zoom"
                 aria-label={`Ampliar imagem de ${s.title}`}
-                onClick={() => abrir({ images: [s.image], index: 0, title: s.title })}
+                onClick={(e) => abrir({ images: [s.image], index: 0, title: s.title, origem: e.currentTarget })}
               >
                 <img src={s.image} alt={s.title} loading="lazy" />
               </button>
@@ -110,6 +116,57 @@ export function ProjetoCaju({ abrir }: { abrir: Abrir }) {
   );
 }
 
+// One project's pictures. Each sheet shows whole, and the controls sit below it so nothing covers the drawing.
+function GaleriaProjeto({ projeto, abrir }: { projeto: Projeto; abrir: Abrir }) {
+  const { title, images } = projeto;
+  const [api, setApi] = useState<CarouselApi>();
+  const [atual, setAtual] = useState(0);
+  const botao = useRef<HTMLButtonElement>(null);
+  const ampliar = (index: number) => abrir({ images, index, title, origem: botao.current });
+
+  useEffect(() => {
+    if (!api) return;
+    const aoMudar = () => setAtual(api.selectedScrollSnap());
+    aoMudar();
+    api.on('select', aoMudar).on('reInit', aoMudar);
+    return () => {
+      api.off('select', aoMudar).off('reInit', aoMudar);
+    };
+  }, [api]);
+
+  return (
+    <Carousel className="projeto__galeria" opts={{ loop: true }} setApi={setApi} aria-label={`Imagens de ${title}`}>
+      <CarouselContent>
+        {images.map((img, i) => (
+          <CarouselItem key={img} aria-hidden={i !== atual || undefined}>
+            {/* Shortcut for mouse and touch: the keyboard uses the Ampliar button */}
+            <div className="projeto__slide" onClick={() => ampliar(i)}>
+              <img src={img} alt={`${title}, imagem ${i + 1}`} loading="lazy" />
+            </div>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <div className="projeto__controles">
+        <CarouselPrevious className="projeto__seta" />
+        <CarouselNext className="projeto__seta" />
+        <p className="projeto__conta" aria-live="polite">
+          <span className="sr-only">Imagem </span>
+          {atual + 1} de {images.length}
+        </p>
+        <button
+          ref={botao}
+          type="button"
+          className="projeto__ampliar"
+          aria-label={`Ampliar imagem ${atual + 1} de ${title}`}
+          onClick={() => ampliar(atual)}
+        >
+          <Maximize2 size={18} aria-hidden="true" /> Ampliar
+        </button>
+      </div>
+    </Carousel>
+  );
+}
+
 export function Projetos({ abrir }: { abrir: Abrir }) {
   return (
     <section id="projetos" className="section section--caju">
@@ -121,41 +178,25 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
         <ul className="projetos">
           {projetos.map((p) => (
             <li key={p.title} className="projeto" data-reveal>
-              <Carousel className="projeto__galeria">
-                <CarouselContent viewportClassName="h-full" className="h-full">
-                  {p.images.map((img, i) => (
-                    <CarouselItem key={img} className="h-full">
-                      <button
-                        type="button"
-                        className="zoom projeto__slide"
-                        aria-label={`Ampliar imagem ${i + 1} de ${p.title}`}
-                        onClick={() => abrir({ images: p.images, index: i, title: p.title })}
-                      >
-                        <img src={img} alt={`${p.title}, imagem ${i + 1}`} loading="lazy" />
-                      </button>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious className="left-3" />
-                <CarouselNext className="right-3" />
-              </Carousel>
+              <GaleriaProjeto projeto={p} abrir={abrir} />
 
               <div className="projeto__texto">
                 <h3>{p.title}</h3>
                 <p>{p.description}</p>
-                <dl className="projeto__ficha">
-                  <div><dt>Tipo</dt><dd>{p.category}</dd></div>
-                  <div><dt>Localização</dt><dd>{p.location}</dd></div>
-                  <div><dt>Área</dt><dd>{p.area}</dd></div>
-                  <div><dt>Ano</dt><dd>{p.year}</dd></div>
-                  <div><dt>Cliente</dt><dd>{p.client}</dd></div>
-                </dl>
                 <ul className="projeto__tools" aria-label="Programas usados">
                   {p.tools.map((t) => (
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
               </div>
+
+              <dl className="projeto__ficha">
+                <div><dt>Tipo</dt><dd>{p.category}</dd></div>
+                <div><dt>Localização</dt><dd>{p.location}</dd></div>
+                <div><dt>Área</dt><dd>{p.area}</dd></div>
+                <div><dt>Ano</dt><dd>{p.year}</dd></div>
+                <div><dt>Cliente</dt><dd>{p.client}</dd></div>
+              </dl>
             </li>
           ))}
         </ul>
@@ -166,6 +207,7 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
 
 export function Contato() {
   const mensagem = 'Olá, Estúdio Caju! Gostaria de um orçamento.';
+  const [usuario, dominio] = contato.email.split('@');
   return (
     <section id="contato" className="section">
       <div className="container container--narrow">
@@ -189,17 +231,18 @@ export function Contato() {
           <li>
             <a className="contato" href={`mailto:${contato.email}`}>
               <h3>E-mail</h3>
-              <span className="contato__valor">{contato.email}</span>
+              <span className="contato__valor">
+                {usuario}
+                <wbr />@{dominio}
+              </span>
               <span className="contato__acao">Enviar e-mail <ArrowUpRight size={16} aria-hidden="true" /></span>
             </a>
           </li>
-          <li>
-            <div className="contato contato--estatico">
-              <h3>Localização</h3>
-              <span className="contato__valor">{contato.cidade}, Brasil</span>
-            </div>
-          </li>
         </ul>
+        <div className="contatos__local">
+          <h3>Localização</h3>
+          <p className="contato__valor">{contato.cidade}, Brasil</p>
+        </div>
       </div>
     </section>
   );

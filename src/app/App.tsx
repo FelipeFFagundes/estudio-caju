@@ -17,9 +17,9 @@ export default function App() {
       <NavBar />
       <Hero />
       <main id="conteudo">
-        <Sobre abrir={setGaleria} />
-        <ProjetoCaju abrir={setGaleria} />
         <Projetos abrir={setGaleria} />
+        <ProjetoCaju abrir={setGaleria} />
+        <Sobre abrir={setGaleria} />
         <Contato />
       </main>
       <Rodape />

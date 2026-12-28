@@ -33,6 +33,11 @@ export function NavBar() {
           ))}
         </ul>
 
+        <a href="#contato" className="button bar__cta" onClick={() => setOpen(false)}>
+          <span className="bar__cta-longo">Solicitar orçamento</span>
+          <span className="bar__cta-curto">Orçamento</span>
+        </a>
+
         <button
           type="button"
           className="bar__toggle"

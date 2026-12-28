@@ -43,9 +43,11 @@ ul { list-style: none; padding: 0; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 
+/* A dark ring between two light ones: it stands out on any background, light, orange, photo or dark */
 :focus-visible {
-  outline: 3px solid var(--caju-ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--paper);
 }
 
 .skip {
@@ -95,6 +97,9 @@ a { color: inherit; }
 .button--light { background: var(--paper); color: var(--caju-ink); }
 .button--light:hover { background: #fff; }
 
+.button--contorno { border: 2px solid currentColor; background: transparent; }
+.button--contorno:hover { background: rgba(255, 255, 255, 0.16); }
+
 .wordmark {
   font-size: 24px;
   line-height: 1;
@@ -126,7 +131,7 @@ a { color: inherit; }
 
 .bar__mark { text-decoration: none; }
 
-.bar__links { display: flex; gap: 32px; }
+.bar__links { display: flex; gap: 32px; margin-left: auto; }
 
 .bar__links a {
   text-decoration: none;
@@ -137,6 +142,9 @@ a { color: inherit; }
 .bar__links a[aria-current] { color: var(--caju-ink); }
 
 .bar__links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+
+.bar__cta { min-height: 44px; margin-left: 32px; padding: 0 22px; font-size: 16px; white-space: nowrap; }
+.bar__cta-curto { display: none; }
 
 .bar__toggle {
   display: none;
@@ -237,7 +245,7 @@ a { color: inherit; }
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(120, 52, 10, 0.55);
+  background: rgba(120, 52, 10, 0.45);
 }
 
 @keyframes drift {
@@ -251,13 +259,25 @@ a { color: inherit; }
   max-width: 900px;
 }
 
+/* A denser band follows the text, whatever its height: white letters keep 4.5:1 even over the white spots of the photo */
+.hero__content::before {
+  content: '';
+  position: absolute;
+  inset: -160px -100vw;
+  z-index: -1;
+  background: linear-gradient(transparent, rgba(84, 35, 6, 0.44) 160px calc(100% - 160px), transparent);
+}
+
 .hero h1 {
   font-size: clamp(32px, 6vw, 80px);
   letter-spacing: -0.02em;
 }
 
+.hero__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; }
+
 .hero p {
-  max-width: 34ch;
+  text-wrap: balance;
+  max-width: 44ch;
   margin: 24px auto 36px;
   font-size: clamp(19px, 1.8vw, 24px);
   line-height: 1.4;
@@ -336,6 +356,7 @@ a { color: inherit; }
   border-radius: var(--radius);
 }
 
+.equipe .zoom { border-radius: var(--radius); }
 .equipe h3 { margin-bottom: 8px; }
 .equipe p { font-size: 16px; line-height: 1.55; }
 
@@ -403,44 +424,65 @@ li:hover > .frame img { transform: scale(1.04); }
 .servicos .frame img { object-position: center; }
 
 
-/* Nossos projetos: one card per project, gallery beside its details */
+/* Nossos projetos: one card per project. The drawing leads, and its data runs along the bottom */
 .projetos { display: grid; gap: 40px; }
 
 .projeto {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   overflow: hidden;
   border-radius: 24px;
   background: var(--paper);
   color: var(--ink);
 }
 
-.projeto__galeria { position: relative; min-height: 100%; background: var(--blush); }
+/* Same proportion as the sheets (A series), so every drawing shows whole */
+.projeto__slide { aspect-ratio: 1.414; background: var(--blush); cursor: zoom-in; }
+.projeto__slide img { width: 100%; height: 100%; object-fit: contain; }
 
-.projeto__slide { height: 100%; }
+.projeto__controles { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
 
-.projeto__slide img {
-  width: 100%;
-  height: 100%;
-  min-height: 360px;
-  object-fit: cover;
+.projeto__seta { position: static; translate: none; width: 44px; height: 44px; color: var(--caju-ink); }
+.projeto__seta:hover { background: var(--blush); color: var(--caju-ink); }
+
+.projeto__conta { margin-left: 8px; color: var(--muted); white-space: nowrap; }
+
+.projeto__ampliar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--caju-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 200ms ease;
 }
+
+.projeto__ampliar:hover { background: var(--blush); }
 
 .projeto__texto { padding: clamp(28px, 4vw, 48px); }
 
 .projeto h3 { margin: 0 0 16px; font-size: 30px; color: var(--caju-ink); }
 
 .projeto__ficha {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.3fr 1.2fr 0.5fr 0.5fr 1.5fr;
   gap: 16px;
-  margin: 24px 0;
+  margin: 0;
+  padding: 20px clamp(20px, 3vw, 32px);
+  background: var(--blush);
 }
 
 .projeto__ficha dt { color: var(--muted); font-size: 15px; }
 .projeto__ficha dd { margin: 0; }
 
-.projeto__tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.projeto__tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 
 .projeto__tools li {
   padding: 4px 14px;
@@ -450,54 +492,83 @@ li:hover > .frame img { transform: scale(1.04); }
   font-size: 15px;
 }
 
-/* Lightbox */
+/* Lightbox: fills the screen, with the controls in their own row so they never cover the drawing */
 .lightbox {
-  width: auto !important;
-  max-width: min(92vw, 1100px) !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overscroll-behavior: contain;
-}
-
-.lightbox__frame { position: relative; }
-
-.lightbox__frame img {
-  max-width: 100%;
-  max-height: 86vh;
-  border-radius: var(--radius);
-}
-
-.lightbox__nav,
-.lightbox__close {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+  --tw-enter-scale: 1;
+  --tw-exit-scale: 1;
+  inset: 0;
+  grid-template: 'topo controles' auto 'palco palco' minmax(0, 1fr) / minmax(0, 1fr) auto;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--caju-ink);
-  cursor: pointer;
-  transition: transform 200ms var(--ease-out);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  translate: none;
 }
 
-.lightbox__nav:hover,
-.lightbox__close:hover { transform: scale(1.08); }
+.lightbox__topo { grid-area: topo; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 24px; }
+.lightbox__titulo { overflow: hidden; font-size: 20px; font-weight: 400; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.lightbox__conta { flex: none; color: inherit; font-size: 17px; }
 
-.lightbox__nav { top: 50%; margin-top: -22px; }
-.lightbox__nav--prev { left: 12px; }
-.lightbox__nav--next { right: 12px; }
-.lightbox__close { top: -14px; right: -14px; background: var(--caju-deep); color: #fff; }
+.lightbox__controles { grid-area: controles; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
 
-/* Contato: WhatsApp and e-mail are whole clickable cards with an explicit action */
+.lightbox__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.lightbox__botao:hover { background: rgba(253, 250, 247, 0.16); }
+.lightbox__zoom { min-width: 148px; padding: 0 18px; background: var(--paper); color: var(--caju-ink); }
+.lightbox__zoom:hover { background: #fff; }
+
+.lightbox__palco {
+  grid-area: palco;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding: 0 16px 16px;
+  color-scheme: dark;
+  touch-action: none;
+  user-select: none;
+}
+
+.lightbox__palco img {
+  flex: none;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  cursor: zoom-in;
+  transition: translate 200ms var(--ease-out);
+}
+
+.lightbox__palco.is-perto { overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; }
+.lightbox__palco.is-perto img { max-width: none; max-height: none; cursor: grab; }
+.lightbox__palco[data-arrastando] img { cursor: grabbing; transition: none; }
+
+/* Contato: WhatsApp and e-mail are whole clickable cards with an explicit action, and the city sits below them */
 .contatos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
+
+.contatos__local { display: grid; gap: 6px; margin-top: 36px; text-align: center; }
 
 .contato {
   display: flex;
@@ -513,7 +584,8 @@ li:hover > .frame img { transform: scale(1.04); }
   transition: transform 250ms var(--ease-out), background-color 250ms ease;
 }
 
-.contato h3 { color: var(--caju-ink); }
+.contato h3,
+.contatos__local h3 { color: var(--caju-ink); }
 
 .contato__valor { font-size: 18px; overflow-wrap: anywhere; }
 
@@ -532,8 +604,6 @@ li:hover > .frame img { transform: scale(1.04); }
 
 a.contato:hover { transform: translateY(-4px); background: var(--blush); }
 a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
-
-.contato--estatico { background: transparent; }
 
 /* Rodapé */
 .rodape {
@@ -565,17 +635,30 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
 
 /* ---------- Tablet and phone ---------- */
 
+@media (max-width: 1100px) {
+  .projeto { grid-template-columns: minmax(0, 1fr); }
+  .projeto__texto > p { max-width: 68ch; }
+}
+
 @media (max-width: 900px) {
+  .bar__links { display: none; }
+  .bar__cta { margin-left: auto; }
+  .bar__toggle { display: inline-flex; justify-content: center; min-width: 44px; margin-left: 16px; }
+  .bar__sheet { display: grid; }
+
   .servicos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .equipe { grid-template-columns: 1fr; max-width: 680px; }
-  .projeto { grid-template-columns: 1fr; }
-  .projeto__galeria { aspect-ratio: 4 / 3; }
 }
 
 @media (max-width: 760px) {
-  .bar__links { display: none; }
-  .bar__toggle { display: inline-flex; }
-  .bar__sheet { display: grid; }
+  .projeto__ficha { grid-template-columns: 1fr 1fr; }
+  .projeto__ficha div:first-child { grid-column: 1 / -1; }
+
+  /* Phone viewer: controls at the bottom, within reach of the thumb */
+  .lightbox { grid-template: 'topo' auto 'palco' minmax(0, 1fr) 'controles' auto / minmax(0, 1fr); }
+  .lightbox__topo { justify-content: space-between; min-height: 56px; padding: 0 16px; }
+  .lightbox__palco { padding: 0 8px; }
+  .lightbox__controles { justify-content: space-between; padding: 12px 16px 16px; }
 
   .servicos,
   .contatos,
@@ -589,6 +672,26 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
   .equipe p { text-align: left; }
   .equipe li { grid-template-columns: 1fr; padding: 16px; }
   .equipe img { aspect-ratio: 4 / 5; }
+}
+
+/* Phones: the quote button matters more than the word "Menu" */
+@media (max-width: 560px) {
+  .bar__inner { padding: 0 16px; }
+  .bar__cta { padding: 0 16px; }
+  .bar__cta-longo { display: none; }
+  .bar__cta-curto { display: inline; }
+  .bar__toggle { margin-left: 8px; }
+  .bar__toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* The narrowest phones, and any page zoomed to 400% */
+@media (max-width: 350px) {
+  .bar__mark .wordmark { font-size: 20px; }
+  .bar__cta { padding: 0 12px; }
+  .bar__toggle { margin-left: 4px; }
+  .projeto__controles { padding: 12px 8px; gap: 4px; }
+  .projeto__ampliar { padding: 0 8px; }
+  .projeto__ampliar svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
