@@ -1,14 +1,19 @@
-/* Estúdio Caju — a simple scrolling page in the brand colours:
-   caju orange sections alternating with light ones. */
+/* Estúdio Caju — a simple scrolling page in the colours of the fruit and of the studio's own sheets:
+   orange acts and leads, brown is the nut (Projeto Castanha and the end of the page), green backs the drawings. */
 
 :root {
   --paper: #fdfaf7;
   --ink: #2b1c13;
   --muted: #6b5245;
   --caju: #d2691e;
-  --caju-deep: #b8591a;
-  --caju-ink: #a64f15;
-  --blush: #f1e4de;
+  --caju-deep: #b8591a; /* action, and the orange sections: white on it is 4.69:1 */
+  --caju-ink: #a64f15; /* orange for text */
+  --caju-claro: #f0924a; /* the ripe fruit: Projeto Caju, and the name on brown. Takes dark text */
+  --amarelo: #f8c463; /* light on orange and brown only. Takes dark text */
+  --castanha: #4a2a1a;
+  --blush: #f1e4de; /* the title block of the sheets: facts and labels */
+  --folha: #dbe2cd; /* the mat behind drawings, and what went right */
+  --folha-ink: #3d5538;
   --borda-campo: #9b7b69;
   --erro: #a3201d;
 
@@ -37,6 +42,7 @@
 html {
   font-size: 100%;
   color-scheme: light;
+  scrollbar-color: var(--caju-deep) var(--blush);
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   scroll-padding-top: var(--bar);
@@ -60,6 +66,7 @@ a, button { touch-action: manipulation; }
 ul { list-style: none; padding: 0; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
+::selection { background: var(--amarelo); color: var(--ink); }
 
 /* A dark ring between two light ones: it stands out on any background, light, orange, photo or dark */
 :focus-visible {
@@ -101,11 +108,14 @@ a { color: inherit; }
   transition: background-color 200ms ease, transform 200ms var(--ease-out);
 }
 
-.button:hover { background: var(--caju-ink); transform: translateY(-2px); }
+/* Under the pointer the button itself stays still, or it would slip away at the edge: colour answers, and arrows move */
+.button svg { transition: transform 250ms var(--ease-out); }
+.button:hover svg { transform: translate(2px, -2px); }
+.button:hover { background: var(--caju-ink); }
 .button:active { transform: scale(0.98); }
 
-.button--light { background: var(--paper); color: var(--caju-ink); }
-.button--light:hover { background: #fff; }
+.button--light { background: var(--amarelo); color: var(--ink); }
+.button--light:hover { background: #ffd685; }
 
 .button--contorno { border: 2px solid currentColor; background: transparent; }
 .button--contorno:hover { background: rgba(255, 255, 255, 0.16); }
@@ -147,6 +157,7 @@ a { color: inherit; }
 .bar__links { display: flex; gap: 32px; margin-left: auto; padding-top: var(--optical); }
 
 .bar__links a {
+  position: relative;
   text-decoration: none;
   transition: color 200ms ease;
 }
@@ -154,7 +165,19 @@ a { color: inherit; }
 .bar__links a:hover,
 .bar__links a[aria-current] { color: var(--caju-ink); }
 
-.bar__links a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+/* The line leaves the last section to the right and enters the new one from the left */
+.bar__links a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 300ms var(--ease-out);
+}
+
+.bar__links a[aria-current]::after { transform: none; transform-origin: left; }
 
 /* The vw cap only acts on narrow phones with enlarged text: the bar has to fit */
 .bar__cta { min-height: 44px; margin-left: 32px; padding-inline: 22px; font-size: min(var(--type-body), 5.4vw); white-space: nowrap; }
@@ -244,6 +267,8 @@ a { color: inherit; }
   min-height: 100svh;
   padding: calc(var(--bar) + 48px) 24px 64px;
   overflow: hidden;
+  isolation: isolate;
+  background: var(--caju-deep);
   text-align: center;
   color: #fff;
 }
@@ -251,37 +276,41 @@ a { color: inherit; }
 .hero__img {
   position: absolute;
   inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: drift 24s ease-in-out infinite alternate;
+  transform: scale(1.06);
+  transition: transform 1600ms var(--ease-out);
 }
 
+/* The solid caju the page opens with, over the photo and under the text */
 .hero::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(120, 52, 10, 0.45);
+  z-index: -1;
+  background: var(--caju-deep);
+  transition: opacity 900ms ease-out;
 }
 
-@keyframes drift {
-  from { transform: scale(1.02); }
-  to { transform: scale(1.1); }
-}
+.hero--foto .hero__img { transform: none; }
+.hero--foto::after { opacity: 0; }
 
 .hero__content {
   position: relative;
-  z-index: 1;
   max-width: 900px;
 }
 
-/* A denser band follows the text, whatever its height: white letters keep 4.5:1 even over the white spots of the photo */
+/* The photo is printed in caju behind the text and keeps its own colours below it. Multiplied, the lightest spot
+   of the photo becomes the orange itself, so white letters never fall under 4.69:1, whatever the picture */
 .hero__content::before {
   content: '';
   position: absolute;
-  inset: -160px -100vw;
+  inset: -100vh -100vw -290px;
   z-index: -1;
-  background: linear-gradient(transparent, rgba(84, 35, 6, 0.44) 160px calc(100% - 160px), transparent);
+  background: linear-gradient(to top, #fff, #f3e3d8 60px, #dcae8f 130px, #c4753f 200px, var(--caju-deep) 280px);
+  mix-blend-mode: multiply;
 }
 
 .hero h1 {
@@ -300,7 +329,17 @@ a { color: inherit; }
 
 /* ---------- Sections ---------- */
 
-.section { padding: clamp(64px, 7vw, 96px) 0 clamp(72px, 8vw, 112px); }
+/* A section shorter than the screen grows to fill it below the bar, so no strip of the next one shows.
+   Longer ones keep their own height */
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--bar));
+  padding: clamp(64px, 7vw, 96px) 0 clamp(72px, 8vw, 112px);
+}
+
+.section > .container { width: 100%; }
 
 .section--caju { background: var(--caju-deep); color: #fff; }
 .section--blush { background: var(--blush); }
@@ -320,6 +359,27 @@ a { color: inherit; }
 }
 
 .section--caju .section__intro h2 { color: #fff; }
+
+/* Each title is measured like a piece in the studio's drawings: a dimension line as wide as the words,
+   closed by a dot at each end. It is drawn from the middle outwards when the section comes in */
+.section__intro h2 { position: relative; width: fit-content; margin-inline: auto; padding-bottom: 26px; }
+
+.section__intro h2::after {
+  --cota: var(--caju-deep);
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  background:
+    radial-gradient(circle at 5px 50%, var(--cota) 4.5px, transparent 5px),
+    radial-gradient(circle at calc(100% - 5px) 50%, var(--cota) 4.5px, transparent 5px),
+    linear-gradient(var(--cota), var(--cota)) center / calc(100% - 10px) 2px no-repeat;
+  clip-path: inset(0);
+  transition: clip-path 900ms var(--ease-out) 100ms;
+}
+
+.section--caju .section__intro h2::after { --cota: var(--amarelo); }
+.js [data-reveal]:not(.is-in) h2::after { clip-path: inset(0 50%); }
 
 .section__intro p {
   margin-top: 20px;
@@ -342,8 +402,18 @@ a { color: inherit; }
 
 .sobre p { grid-column: 1 / -1; justify-self: center; max-width: 35em; text-align: center; text-wrap: balance; }
 .sobre .sobre__abertura { font-size: var(--type-subheading); line-height: 1.4; }
-.sobre .sobre__frente { grid-column: auto; justify-self: stretch; max-width: none; padding-inline: 24px; text-align: left; text-wrap: wrap; }
-.sobre__frente strong { font-weight: 400; color: var(--caju-ink); }
+
+/* Fruit and nut in a single shape, as in the opening text: Projeto Caju and Projeto Castanha share one edge.
+   The inner padding carries half of the partners' gap, so each text still lines up with the photo below it */
+.frentes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sobre .sobre__frente { grid-column: auto; justify-self: stretch; max-width: none; padding: 32px 36px 36px 24px; background: var(--caju-claro); text-align: left; text-wrap: wrap; }
+.sobre .sobre__frente:first-child { border-radius: 24px 0 0 24px; }
+.sobre .sobre__frente:last-child { padding-inline: 36px 24px; border-radius: 0 24px 24px 0; background: var(--castanha); color: var(--paper); }
+.sobre .sobre__frente { transition: transform 900ms var(--ease-out); }
+.js .frentes:not(.is-in) > :first-child { transform: translateX(-20px); }
+.js .frentes:not(.is-in) > :last-child { transform: translateX(20px); }
+.sobre__frente strong { font-weight: 400; }
+.sobre__frente:last-child strong { color: var(--amarelo); }
 
 /* Each partner: photo beside her bio, on a tone-step panel */
 .equipe {
@@ -423,10 +493,49 @@ a { color: inherit; }
   transition: transform 600ms var(--ease-out);
 }
 
-/* Technical sheets show whole, with the blush around them as a mat */
+/* Technical sheets show whole, on a green mat */
+.frame:has(> .fit-contain) { background: var(--folha); }
 .frame img.fit-contain { object-fit: contain; padding: 16px; }
 
 li:hover > .frame img { transform: scale(1.04); }
+
+/* Drawing into 3D (DesenhoEm3D). --corte is how much of the 3D shows, from the left, and the line rides on its edge */
+@property --corte { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+
+.vira { --corte: 100%; display: block; position: relative; overflow: hidden; height: 100%; }
+.vira--desenho { --corte: 0%; }
+.vira--desenho > img { opacity: 0; } /* or it shows as a fringe around the rounded corners */
+.vira--passando { transition: --corte 1200ms cubic-bezier(0.6, 0, 0.2, 1); }
+.vira--pronto { transition: --corte 350ms var(--ease-out); }
+.vira__desenho { position: absolute; inset: 0; background: #fff; clip-path: inset(0 0 0 var(--corte)); }
+
+/* As wide as the picture, or the line would drift from the edge it marks */
+.vira__cota {
+  position: absolute;
+  inset: 0 7px 0 -7px;
+  transform: translateX(var(--corte));
+  background:
+    radial-gradient(circle at 7px 14px, var(--caju) 4.5px, transparent 5px),
+    radial-gradient(circle at 7px calc(100% - 14px), var(--caju) 4.5px, transparent 5px),
+    linear-gradient(var(--caju), var(--caju)) 6px 14px / 2px calc(100% - 28px) no-repeat;
+}
+
+/* Among the services the drawing takes the green of the sheets beside it */
+.servicos .vira__desenho { background: var(--folha); }
+.servicos .vira__desenho img { mix-blend-mode: multiply; }
+
+/* Out of sight at both ends of its path, where it would show as a stray edge */
+.vira--desenho .vira__cota { opacity: 0; }
+.vira--pronto .vira__cota { opacity: 0; transition: opacity 0s 350ms; }
+
+/* Resting the pointer on it, or reaching it by keyboard, brings half of the drawing back to compare */
+@media (hover: hover) {
+  .zoom:hover .vira--pronto { --corte: 50%; transition: --corte 600ms var(--ease-out) 150ms; }
+  .zoom:hover .vira--pronto .vira__cota { opacity: 1; transition-delay: 0s; }
+}
+.zoom:focus-visible .vira--pronto { --corte: 50%; }
+.zoom:focus-visible .vira--pronto .vira__cota { opacity: 1; transition-delay: 0s; }
+li:hover > .frame .vira img { transform: none; }
 
 .servicos h3 { margin-top: 20px; color: var(--caju-ink); }
 .servicos p { margin-top: 8px; color: var(--muted); text-wrap: balance; }
@@ -435,6 +544,11 @@ li:hover > .frame img { transform: scale(1.04); }
 
 .servicos .frame img { object-position: center; }
 
+/* On tall screens the pictures take the height left over, up to a square. The 59rem are everything else that has to
+   fit with them: bar, title, texts, programs and button */
+@media (min-width: 56.3125em) {
+  .servicos .frame { min-height: min(100svh - 59rem, (min(100vw, 1200px) - 112px) / 3); }
+}
 
 /* Nossos projetos: one card per project. The drawing leads, and its data runs along the bottom.
    Below 1100px everything stacks, with the data right after the title */
@@ -453,7 +567,7 @@ li:hover > .frame img { transform: scale(1.04); }
 .projeto__galeria { grid-area: galeria; }
 
 /* Same proportion as the sheets (A series), so every drawing shows whole */
-.projeto__slide { aspect-ratio: 1.414; background: var(--blush); cursor: zoom-in; }
+.projeto__slide { aspect-ratio: 1.414; background: var(--folha); cursor: zoom-in; }
 .projeto__slide img { width: 100%; height: 100%; object-fit: contain; }
 
 .projeto__controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; }
@@ -538,10 +652,18 @@ li:hover > .frame img { transform: scale(1.04); }
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--ink);
+  background: none;
   color: var(--paper);
   translate: none;
 }
+
+/* On opening, the dark ground and the controls fade in around the picture, which comes solid from its place on the
+   page (trazer, in Lightbox.tsx). On closing everything fades together, faster */
+.lightbox[data-state='open'] { animation: none; }
+.lightbox[data-state='closed'] { animation-duration: 140ms; }
+.lightbox::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); }
+.lightbox::before, .lightbox__topo, .lightbox__controles { animation: surge 220ms ease-out; }
+@keyframes surge { from { opacity: 0; } }
 
 .lightbox__topo { grid-area: topo; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 24px; }
 .lightbox__titulo { overflow: hidden; font-size: var(--type-lead); font-weight: 400; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
@@ -578,6 +700,7 @@ li:hover > .frame img { transform: scale(1.04); }
   overflow: hidden;
   padding: 0 16px 16px;
   color-scheme: dark;
+  scrollbar-color: var(--caju-claro) transparent;
   touch-action: none;
   user-select: none;
 }
@@ -591,6 +714,7 @@ li:hover > .frame img { transform: scale(1.04); }
   transition: translate 200ms var(--ease-out);
 }
 
+.lightbox__palco[data-abrindo] { overflow: visible; }
 .lightbox__palco.is-perto { overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; }
 .lightbox__palco.is-perto img { max-width: none; max-height: none; cursor: grab; }
 .lightbox__palco[data-arrastando] img { cursor: grabbing; transition: none; }
@@ -649,19 +773,25 @@ li:hover > .frame img { transform: scale(1.04); }
   appearance: none;
   border: 2px solid currentColor;
   border-radius: 50%;
-  background: center / 100% no-repeat;
+  background: center / 0% no-repeat;
   cursor: inherit;
+  transition: background-size 220ms var(--ease-out);
 }
 
 .opcao input[type='checkbox'] { border-radius: 6px; }
 .opcao input:focus-visible { outline: 0; box-shadow: none; }
-.opcao input[type='radio']:checked { background-image: radial-gradient(circle, currentColor 4px, transparent 5px); }
-.opcao input[type='checkbox']:checked {
+.opcao input:checked { background-size: 100%; }
+.opcao input[type='radio'] { background-image: radial-gradient(circle, currentColor 4px, transparent 5px); }
+.opcao input[type='checkbox'] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E");
 }
 
 /* High-contrast mode drops the drawn marks, so the system's own controls come back */
 @media (forced-colors: active) { .opcao input { appearance: auto; } }
+
+/* What an answer brings in: the services of the other list, what is missing, the confirmation */
+@keyframes chega { from { opacity: 0; transform: translateY(6px); } }
+.opcao, .pergunta__erro, .orcamento__envio p.is-aberto { animation: chega 260ms var(--ease-out); }
 
 .medida { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .medida span { padding-top: var(--optical); }
@@ -687,6 +817,9 @@ li:hover > .frame img { transform: scale(1.04); }
 .orcamento__envio .button svg { margin-top: calc(-1 * var(--optical)); }
 .orcamento__envio p { color: var(--muted); font-size: var(--type-small); }
 .orcamento__envio p a { color: var(--caju-ink); text-underline-offset: 4px; }
+.orcamento__envio p.is-aberto { display: flex; gap: 10px; padding: 14px 18px; border-radius: 12px; background: var(--folha); color: var(--ink); }
+.orcamento__envio p.is-aberto svg { flex: none; margin-top: 2px; color: var(--folha-ink); }
+.orcamento__envio p.is-aberto a { color: inherit; text-decoration: underline; }
 
 /* WhatsApp and e-mail are whole clickable cards with an explicit action, and the city sits below them */
 .contatos { display: grid; gap: 20px; }
@@ -704,7 +837,7 @@ li:hover > .frame img { transform: scale(1.04); }
   background: #fff;
   text-align: center;
   text-decoration: none;
-  transition: transform 250ms var(--ease-out);
+  transition: background-color 200ms ease;
 }
 
 .contato h3,
@@ -725,14 +858,14 @@ li:hover > .frame img { transform: scale(1.04); }
 
 .contato__acao svg { transition: transform 250ms var(--ease-out); }
 
-a.contato:hover { transform: translateY(-4px); }
+a.contato:hover { background: color-mix(in srgb, var(--amarelo) 20%, #fff); }
 a.contato:hover .contato__acao { text-decoration-thickness: 2px; }
 a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
 
 /* ---------- Project page ---------- */
 
 /* The drawing and the 3D of the same view open the page, on the same orange as Nossos projetos */
-.pagina__topo { padding-top: calc(var(--bar) + clamp(24px, 3vw, 40px)); }
+.pagina__topo { min-height: 100svh; padding-top: calc(var(--bar) + clamp(24px, 3vw, 40px)); }
 
 .trilha ol { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 0; list-style: none; }
 .trilha li + li::before { content: '/'; margin-right: 10px; }
@@ -749,6 +882,16 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
 .par .frame { background: #fff; }
 .par .frame img { object-fit: contain; object-position: center; }
 .par figcaption { margin-top: 12px; }
+
+/* On tall screens the pair grows until it fills the opening: 26rem are the bar, title, captions and margins, 8/3 is two
+   4:3 pictures side by side. It stops at 1000px a picture, near the size of the files */
+.pagina__topo > .container { max-width: clamp(1200px, (100svh - 26rem) * 8 / 3 + 72px, 2072px); }
+
+/* A tablet held upright has height to spare and no width, so there the pictures go one above the other */
+@media (min-width: 47.5625em) and (max-aspect-ratio: 4/5) {
+  .pagina__topo > .container { max-width: calc((100svh - 26rem) * 2 / 3 + 48px); }
+  .pagina__topo .par { grid-template-columns: minmax(0, 1fr); }
+}
 
 .pagina__dados {
   display: grid;
@@ -795,30 +938,21 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
   align-items: end;
   gap: 24px 48px;
   padding: clamp(48px, 6vw, 80px) max(24px, calc((100% - 1152px) / 2));
-  background: var(--caju-deep);
-  color: #fff;
+  background: var(--castanha);
+  color: var(--paper);
 }
 
-.rodape .rodape__marca { font-size: min(12.5vw, clamp(36px, 7vw, 88px)); }
+.rodape .rodape__marca { color: var(--caju-claro); font-size: min(12.5vw, clamp(36px, 7vw, 88px)); }
 
 .rodape__links ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 28px; }
 .rodape__links a { display: inline-block; padding: 8px 0; text-underline-offset: 4px; }
-.rodape__links a:hover { text-decoration: underline; }
+.rodape__links a { transition: color 200ms ease; }
+.rodape__links a:hover { color: var(--amarelo); text-decoration: underline; }
 .rodape__nota { grid-column: 1 / -1; font-size: var(--type-small); }
 
 /* Cocomat's zero is a full circle and reads as the letter O ("8O m²"). Its tabular zero is a true oval,
    here pulled in to the width of the other digits. */
 .zero { margin-inline: -0.17em; font-variant-numeric: tabular-nums; }
-
-/* ---------- Entrances ---------- */
-
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 700ms ease-out var(--delay, 0ms), transform 800ms var(--ease-out) var(--delay, 0ms);
-}
-
-.js [data-reveal].is-in { opacity: 1; transform: none; }
 
 /* ---------- Tablet and phone ---------- */
 
@@ -893,8 +1027,13 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
   .pranchas .frame img.fit-contain { padding: 8px; }
 
   .sobre { grid-template-columns: minmax(0, 32rem); justify-content: center; gap: 20px; margin-bottom: 48px; }
-  .sobre p,
-  .sobre .sobre__frente { justify-self: stretch; padding-inline: 0; text-align: left; text-wrap: wrap; }
+  .sobre p { justify-self: stretch; text-align: left; text-wrap: wrap; }
+  .frentes { grid-template-columns: minmax(0, 1fr); margin-block: 12px; }
+  .js .frentes:not(.is-in) > :first-child { transform: translateY(-14px); }
+  .js .frentes:not(.is-in) > :last-child { transform: translateY(14px); }
+  .sobre .sobre__frente { padding: 24px; }
+  .sobre .sobre__frente:first-child { border-radius: 24px 24px 0 0; }
+  .sobre .sobre__frente:last-child { padding: 24px; border-radius: 0 0 24px 24px; }
   .rodape { grid-template-columns: 1fr; }
   .rodape__links ul { justify-content: flex-start; }
   .equipe li { grid-template-columns: 1fr; padding: 16px; }
@@ -946,7 +1085,16 @@ a.contato:hover .contato__acao svg { transform: translate(2px, -2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Nothing travels, grows or sweeps. Colours and fades stay: they say what changed without moving it */
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
-  .js [data-reveal] { opacity: 1; transform: none; }
+  *, *::before, *::after { transition-property: color, background-color, border-color, opacity, visibility !important; }
+  .hero__img,
+  .js .frentes:not(.is-in) > *,
+  li:hover > .frame img,
+  .button:hover svg,
+  .button:active,
+  a.contato:hover .contato__acao svg,
+  .proximo:hover svg { transform: none !important; }
+  .js [data-reveal]:not(.is-in) h2::after { clip-path: inset(0); }
+  @keyframes chega { from { opacity: 0; } }
 }

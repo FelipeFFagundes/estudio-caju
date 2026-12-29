@@ -1,7 +1,8 @@
 import quarto01 from '../images/background/quarto01.jpg';
 import marcenaria from '../images/01-Marcenaria/marcenaria.jpg';
 import obra from '../images/02-Obra/detalhamento_de_obra.jpg';
-import render01 from '../images/03-Render/render-01.jpeg';
+import recepcaoDesenho from '../images/projetos/projeto1/capa/desenho.jpg';
+import recepcao3d from '../images/projetos/projeto1/capa/3d.jpg';
 import annaJulia from '../images/pessoas/AnnaJuliaImg.jpg';
 import catarina from '../images/pessoas/CatarinaImg.jpg';
 import { fichas, type Ficha } from './projetos';
@@ -67,13 +68,15 @@ export const socias = [
 
 export const programas = ['AutoCAD', 'SketchUp', 'Layout', 'Revit', 'Archicad', 'Enscape', 'Lumion'];
 
-// prancha: a technical sheet, shown whole inside a frame instead of filling it
+// prancha: a technical sheet, shown whole inside a frame instead of filling it.
+// desenho: the same view as image, drawn: the card shows it turning into the 3D
 export const servicos = [
   {
     title: 'Modelagem 3D + Renderização',
     description:
       'Este serviço corresponde à modelagem 3D do seu projeto, com opção de contratar o serviço de render, uma imagem realista do seu projeto.',
-    image: render01,
+    image: recepcao3d,
+    desenho: recepcaoDesenho,
   },
   {
     title: 'Detalhamentos de Obra',

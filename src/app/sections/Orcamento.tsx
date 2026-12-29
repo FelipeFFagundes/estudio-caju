@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowUpRight, CircleAlert } from 'lucide-react';
+import { ArrowUpRight, CircleAlert, CircleCheck } from 'lucide-react';
 import { linkDoWhatsApp, servicos } from '../data';
 import { conferir, eParaMeuEspaco, montarMensagem, textos, type Erros, type Respostas } from '../orcamento';
 
@@ -179,13 +179,16 @@ export function Orcamento({ referencia }: { referencia?: string }) {
         <button type="submit" className="button">
           {textos.enviar} <ArrowUpRight size={20} aria-hidden="true" />
         </button>
-        <p role="status">
+        <p role="status" className={aberto ? 'is-aberto' : undefined}>
           {aberto ? (
             <>
-              {textos.aberto}{' '}
-              <a href={aberto} target="_blank" rel="noopener noreferrer">
-                {textos.abrirDeNovo}
-              </a>
+              <CircleCheck size={20} aria-hidden="true" />
+              <span>
+                {textos.aberto}{' '}
+                <a href={aberto} target="_blank" rel="noopener noreferrer">
+                  {textos.abrirDeNovo}
+                </a>
+              </span>
             </>
           ) : (
             textos.aviso

@@ -3,18 +3,23 @@ import { ArrowUpRight, Maximize2 } from 'lucide-react';
 import { contato, enderecoDoProjeto, iconeDoPrograma, imagens, linkDoWhatsApp, programas, projetos, servicos, sobre, socias, type Projeto } from '../data';
 import { saudacao } from '../orcamento';
 import { Algarismos } from '../components/Algarismos';
+import { DesenhoEm3D } from '../components/DesenhoEm3D';
 import type { Galeria } from '../components/Lightbox';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '../components/ui/carousel';
 import { Orcamento } from './Orcamento';
 
 export type Abrir = (g: Galeria) => void;
 
-const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as React.CSSProperties;
-
+// Opens in solid caju, and the photo comes through once it has loaded. If it never does, the orange stays.
 export function Hero() {
+  const [comFoto, setComFoto] = useState(false);
   return (
-    <header id="inicio" className="hero">
+    <header id="inicio" className={`hero${comFoto ? ' hero--foto' : ''}`}>
       <img
+        ref={(img) => {
+          if (img?.complete && img.naturalWidth) setComFoto(true);
+        }}
+        onLoad={() => setComFoto(true)}
         className="hero__img"
         src={imagens.quarto01}
         alt="Render de quarto com bancada iluminada, prateleiras e quadro abstrato"
@@ -36,7 +41,7 @@ export function Hero() {
   );
 }
 
-// Colours the name of each front, so the two columns are told apart at a glance. The words stay as written.
+// Marks the name of each front, so it can take a colour of its own. The words stay as written.
 const destacarFrente = (texto: string) =>
   texto
     .split(/(Projeto Caju|Projeto Castanha)/)
@@ -49,19 +54,21 @@ export function Sobre({ abrir }: { abrir: Abrir }) {
         <div className="section__intro" data-reveal>
           <h2>Sobre nós</h2>
         </div>
-        <div className="sobre" data-reveal>
+        <div className="sobre">
           <p className="sobre__abertura">{sobre.abertura}</p>
           <p>{sobre.nome}</p>
-          {sobre.frentes.map((p) => (
-            <p key={p} className="sobre__frente">
-              {destacarFrente(p)}
-            </p>
-          ))}
+          <div className="frentes" data-reveal="0.5">
+            {sobre.frentes.map((p) => (
+              <p key={p} className="sobre__frente">
+                {destacarFrente(p)}
+              </p>
+            ))}
+          </div>
           <p>{sobre.fecho}</p>
         </div>
         <ul className="equipe">
-          {socias.map((s, i) => (
-            <li key={s.name} data-reveal style={delay(i * 90)}>
+          {socias.map((s) => (
+            <li key={s.name}>
               <button
                 type="button"
                 className="zoom"
@@ -94,15 +101,21 @@ export function ProjetoCaju({ abrir }: { abrir: Abrir }) {
           </p>
         </div>
         <ul className="servicos">
-          {servicos.map((s, i) => (
-            <li key={s.title} data-reveal style={delay(i * 90)}>
+          {servicos.map((s) => (
+            <li key={s.title}>
               <button
                 type="button"
                 className="frame zoom"
                 aria-label={`Ampliar imagem de ${s.title}`}
-                onClick={(e) => abrir({ images: [s.image], index: 0, title: s.title, origem: e.currentTarget })}
+                onClick={(e) =>
+                  abrir({ images: s.desenho ? [s.image, s.desenho] : [s.image], index: 0, title: s.title, origem: e.currentTarget })
+                }
               >
-                <img src={s.image} alt={s.title} className={s.prancha ? 'fit-contain' : undefined} loading="lazy" />
+                {s.desenho ? (
+                  <DesenhoEm3D desenho={s.desenho} tresD={s.image} alt={s.title} loading="lazy" />
+                ) : (
+                  <img src={s.image} alt={s.title} className={s.prancha ? 'fit-contain' : undefined} loading="lazy" />
+                )}
               </button>
               <h3>{s.title}</h3>
               <p>{s.description}</p>
@@ -149,7 +162,7 @@ function GaleriaProjeto({ projeto, abrir }: { projeto: Projeto; abrir: Abrir }) 
   }, [api]);
 
   return (
-    <Carousel className="projeto__galeria" opts={{ loop: true }} setApi={setApi} aria-label={`Imagens de ${title}`}>
+    <Carousel className="projeto__galeria" opts={{ loop: true, breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } } }} setApi={setApi} aria-label={`Imagens de ${title}`}>
       <CarouselContent>
         {images.map((img, i) => (
           <CarouselItem key={img} aria-hidden={i !== atual || undefined}>
@@ -250,7 +263,7 @@ export function Projetos({ abrir }: { abrir: Abrir }) {
         </div>
         <ul className="projetos">
           {projetos.map((p) => (
-            <li key={p.title} className="projeto" data-reveal>
+            <li key={p.title} className="projeto">
               <GaleriaProjeto projeto={p} abrir={abrir} />
 
               <h3>{p.title}</h3>

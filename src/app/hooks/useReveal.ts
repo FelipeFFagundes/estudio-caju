@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-// Reveals every [data-reveal] element once, when it enters the viewport.
-// Content is only hidden while the `js` class is on <html>, so it never stays invisible.
+// Adds .is-in to every [data-reveal] element once, when enough of it is on screen: a tenth, or the share given in
+// the attribute. Nothing is ever hidden while it waits, so the page reads the same if this never runs.
 export function useReveal() {
   useEffect(() => {
     const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
@@ -12,23 +12,15 @@ export function useReveal() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
+          const parte = Number((entry.target as HTMLElement).dataset.reveal) || 0.1;
+          if (!entry.isIntersecting || entry.intersectionRatio < parte) continue;
           entry.target.classList.add('is-in');
           io.unobserve(entry.target);
         }
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+      { rootMargin: '0px 0px -10% 0px', threshold: [0.1, 0.5] },
     );
     targets.forEach((el) => io.observe(el));
-    const safety = window.setTimeout(() => {
-      targets.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top < innerHeight && r.bottom > 0) el.classList.add('is-in');
-      });
-    }, 2500);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(safety);
-    };
+    return () => io.disconnect();
   }, []);
 }

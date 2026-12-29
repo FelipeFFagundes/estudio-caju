@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { Algarismos } from './Algarismos';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
+import { semMovimento } from '../movimento';
 
 // `origem` is the control that opened the viewer: it gets the keyboard focus back on closing.
 export type Galeria = { images: string[]; index: number; title: string; origem?: HTMLElement | null };
@@ -12,6 +13,43 @@ const SETAS: Record<string, [number, number]> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
+
+const CHEGADA = 'cubic-bezier(0.22, 1, 0.36, 1)'; // --ease-out in site.css
+
+// The same picture on the page: inside the control that opened the viewer, or in the gallery that control belongs to.
+function miniatura({ images, index, origem }: Galeria) {
+  const { href } = new URL(images[index], location.href);
+  const quadro = origem?.closest('.projeto__galeria') ?? origem;
+  return [...(quadro?.querySelectorAll('img') ?? [])].find((img) => img.src === href);
+}
+
+// Takes the picture from its place on the page to its place in the viewer, so it reads as the same sheet brought closer.
+function trazer(img: HTMLImageElement, mini: HTMLImageElement, palco: HTMLElement) {
+  const de = mini.getBoundingClientRect();
+  const para = img.getBoundingClientRect();
+  const estilo = getComputedStyle(mini);
+  const corta = estilo.objectFit === 'cover';
+  const largura = de.width - 2 * parseFloat(estilo.paddingLeft);
+  const altura = de.height - 2 * parseFloat(estilo.paddingTop);
+  const escala = Math[corta ? 'max' : 'min'](largura / para.width, altura / para.height);
+  // Where the page crops the picture, it starts cropped and opens up on the way
+  const sobra = (total: number, visivel: number) => Math.max(0, (total - visivel / escala) / 2);
+  const x = de.left + de.width / 2 - (para.left + para.width / 2);
+  const y = de.top + de.height / 2 - (para.top + para.height / 2);
+  // The place it left stays empty meanwhile: there is only one sheet
+  mini.style.visibility = 'hidden';
+  palco.setAttribute('data-abrindo', '');
+  img.animate(
+    [
+      { transform: `translate(${x}px, ${y}px) scale(${escala})`, clipPath: `inset(${sobra(para.height, altura)}px ${sobra(para.width, largura)}px)` },
+      { transform: 'none', clipPath: 'inset(0px 0px)' },
+    ],
+    { duration: 420, easing: CHEGADA },
+  ).finished.catch(() => {}).then(() => {
+    mini.style.removeProperty('visibility');
+    palco.removeAttribute('data-abrindo');
+  });
+}
 
 // Full-screen viewer. Pictures open whole and grow up to real size: click, tap, pinch, Ctrl + wheel or the button.
 export function Lightbox({ galeria, onChange }: { galeria: Galeria | null; onChange: (g: Galeria | null) => void }) {
@@ -24,6 +62,7 @@ export function Lightbox({ galeria, onChange }: { galeria: Galeria | null; onCha
   const gesto = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null);
   const arrastou = useRef(false);
   const ultimoClique = useRef(0);
+  const sentido = useRef(0);
 
   // The last gallery stays on screen while the viewer fades out.
   const ultima = useRef<Galeria | null>(null);
@@ -38,6 +77,7 @@ export function Lightbox({ galeria, onChange }: { galeria: Galeria | null; onCha
 
   const mover = (passo: number) => {
     if (!galeria || total < 2) return;
+    sentido.current = passo;
     setLargura(null);
     onChange({ ...galeria, index: (galeria.index + passo + total) % total });
   };
@@ -46,6 +86,7 @@ export function Lightbox({ galeria, onChange }: { galeria: Galeria | null; onCha
   const redimensionar = (nova: number, x: number, y: number) => {
     const img = imagem.current;
     if (!img?.naturalWidth || !palco) return;
+    for (const animacao of img.getAnimations()) animacao.cancel();
     const r = img.getBoundingClientRect();
     const area = palco.getBoundingClientRect();
     if (!largura) inteira.current = r.width;
@@ -64,6 +105,24 @@ export function Lightbox({ galeria, onChange }: { galeria: Galeria | null; onCha
     palco.scrollLeft = img.offsetLeft + img.offsetWidth * fx - x;
     palco.scrollTop = img.offsetTop + img.offsetHeight * fy - y;
   }, [largura, palco]);
+
+  // Opening: only when the viewer appears, not when the picture changes inside it.
+  useLayoutEffect(() => {
+    const img = imagem.current;
+    const mini = ultima.current && miniatura(ultima.current);
+    if (!palco) return;
+    if (img?.complete && mini?.offsetWidth && !semMovimento()) trazer(img, mini, palco);
+    else palco.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  }, [palco]);
+
+  // Moving on: the next picture arrives from the side it was asked from.
+  useLayoutEffect(() => {
+    const passo = sentido.current;
+    sentido.current = 0;
+    if (!passo) return;
+    const de = semMovimento() ? { opacity: 0 } : { opacity: 0, transform: `translateX(${passo * 48}px)` };
+    imagem.current?.animate([de, { opacity: 1, transform: 'none' }], { duration: 260, easing: CHEGADA });
+  }, [galeria?.index]);
 
   // The neighbours load ahead, so moving on does not wait for the network.
   useEffect(() => {

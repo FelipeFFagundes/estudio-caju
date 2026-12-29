@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { DesenhoEm3D } from '../components/DesenhoEm3D';
 import { enderecoDoProjeto, projetos, type Projeto } from '../data';
 import { Contato, FichaDoProjeto, ProgramasDoProjeto, type Abrir } from './Secoes';
 
@@ -31,7 +32,11 @@ export function PaginaProjeto({ projeto, abrir }: { projeto: Projeto; abrir: Abr
                     aria-label={`Ampliar ${legenda || 'imagem'} de ${title}`}
                     onClick={(e) => abrir({ images: abertura.map((a) => a.src), index, title, origem: e.currentTarget })}
                   >
-                    <img src={src} alt={`${title}${legenda && `, ${legenda}`}`} />
+                    {desenho && src === tresD ? (
+                      <DesenhoEm3D desenho={desenho} tresD={src} alt={`${title}, ${legenda}`} />
+                    ) : (
+                      <img src={src} alt={`${title}${legenda && `, ${legenda}`}`} />
+                    )}
                   </button>
                   {legenda && <figcaption>{legenda}</figcaption>}
                 </figure>
